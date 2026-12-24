@@ -1,0 +1,2014 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MindBridge AI | Student Support Platform</title>
+
+<style>
+:root {
+    --primary: #6657e8;
+    --primary-dark: #5142d0;
+    --secondary: #12b8a6;
+    --bg: #f5f6fc;
+    --surface: #ffffff;
+    --text: #20233a;
+    --muted: #777c96;
+    --border: #e8e9f2;
+    --sidebar: #17182d;
+    --danger: #e85d75;
+    --shadow: 0 12px 35px rgba(35, 35, 80, .07);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+    font-family: Inter, "Segoe UI", Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+}
+
+button, input, textarea, select { font: inherit; }
+button { cursor: pointer; }
+button:focus-visible, input:focus-visible, textarea:focus-visible {
+    outline: 3px solid #bcb5ff;
+    outline-offset: 2px;
+}
+
+.app { display: flex; min-height: 100vh; }
+
+.sidebar {
+    width: 250px;
+    background: var(--sidebar);
+    color: white;
+    padding: 25px 17px;
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 20;
+    transition: transform .25s;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 0 9px 32px;
+}
+
+.brand-logo {
+    width: 42px;
+    height: 42px;
+    display: grid;
+    place-items: center;
+    background: linear-gradient(135deg, #8274ff, #4c3bd0);
+    border-radius: 14px;
+    font-size: 23px;
+    box-shadow: 0 7px 20px #6657e844;
+}
+
+.brand h2 { font-size: 19px; letter-spacing: -.5px; }
+.brand small { color: #aaa9c7; font-size: 11px; }
+
+.nav-label {
+    color: #777995;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.7px;
+    padding: 12px 12px;
+}
+
+.nav-btn {
+    width: 100%;
+    padding: 13px 14px;
+    border: 0;
+    border-radius: 11px;
+    color: #b7b8d0;
+    background: transparent;
+    display: flex;
+    gap: 13px;
+    align-items: center;
+    text-align: left;
+    margin: 3px 0;
+    font-size: 13px;
+    transition: .2s;
+}
+
+.nav-btn:hover { background: #252641; color: white; }
+.nav-btn.active { background: linear-gradient(100deg, #6657e8, #5142d0); color: white; }
+.nav-icon { font-size: 18px; width: 22px; text-align: center; }
+
+.sidebar-bottom { margin-top: auto; }
+
+.support-card {
+    margin: 18px 4px;
+    padding: 17px;
+    border: 1px solid #363651;
+    background: #22233e;
+    border-radius: 14px;
+}
+
+.support-card p { font-size: 12px; color: #c0c0d6; line-height: 1.6; margin: 8px 0 12px; }
+
+.sidebar-profile {
+    border-top: 1px solid #30314a;
+    padding: 18px 6px 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.avatar {
+    width: 39px;
+    height: 39px;
+    border-radius: 13px;
+    display: grid;
+    place-items: center;
+    background: #e9e5ff;
+    color: #5a4bd0;
+    font-weight: 800;
+    flex-shrink: 0;
+}
+
+.sidebar-profile strong { font-size: 12px; }
+.sidebar-profile small { display: block; color: #9b9dbb; margin-top: 4px; font-size: 10px; }
+
+.main { margin-left: 250px; width: calc(100% - 250px); min-width: 0; }
+
+.topbar {
+    height: 76px;
+    padding: 0 35px;
+    background: rgba(255,255,255,.94);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+
+.topbar-left { display: flex; align-items: center; gap: 13px; min-width: 0; }
+.topbar h3 { font-size: 17px; }
+.topbar p { color: var(--muted); font-size: 11px; margin-top: 4px; }
+
+.top-actions { display: flex; align-items: center; gap: 13px; }
+
+.search-box {
+    background: #f6f6fb;
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 10px 12px;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    width: 225px;
+}
+
+.search-box input {
+    border: 0;
+    outline: 0;
+    background: transparent;
+    width: 100%;
+    min-width: 0;
+    font-size: 12px;
+}
+
+.icon-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: white;
+    border: 1px solid var(--border);
+    position: relative;
+    font-size: 17px;
+}
+
+.notification-dot {
+    position: absolute;
+    right: 8px;
+    top: 7px;
+    width: 7px;
+    height: 7px;
+    background: var(--danger);
+    border-radius: 50%;
+}
+
+.mobile-menu { display: none; }
+
+.content { padding: 30px 35px 45px; max-width: 1600px; margin: auto; }
+
+.page { display: none; animation: fadeIn .25s ease; }
+.page.active { display: block; }
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(5px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.eyebrow {
+    color: var(--primary);
+    font-size: 11px;
+    text-transform: uppercase;
+    font-weight: 800;
+    letter-spacing: 1.4px;
+    margin-bottom: 9px;
+}
+
+.page-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    margin-bottom: 25px;
+}
+
+.page-heading h1 { font-size: clamp(23px, 3vw, 30px); letter-spacing: -1px; }
+.page-heading p { color: var(--muted); font-size: 13px; margin-top: 8px; line-height: 1.6; }
+
+.btn {
+    border: 0;
+    border-radius: 11px;
+    padding: 12px 16px;
+    background: var(--primary);
+    color: white;
+    font-weight: 700;
+    font-size: 12px;
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    transition: .2s;
+    text-decoration: none;
+}
+
+.btn:hover { background: var(--primary-dark); transform: translateY(-1px); }
+.btn.secondary { background: #eeecff; color: var(--primary); }
+.btn.secondary:hover { background: #e2deff; }
+.btn.outline { background: white; color: var(--text); border: 1px solid var(--border); }
+.btn.teal { background: #e2faf5; color: #088b7e; }
+.btn.danger { background: #fff0f2; color: #c4445c; }
+.btn.small { padding: 9px 12px; font-size: 11px; }
+.btn.full { width: 100%; }
+
+.card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 17px;
+    box-shadow: var(--shadow);
+    padding: 22px;
+    min-width: 0;
+}
+
+.card-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.card-title h3 { font-size: 14px; }
+.card-title p { font-size: 11px; color: var(--muted); margin-top: 5px; }
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 22px;
+}
+
+.stat-card {
+    padding: 20px;
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    box-shadow: var(--shadow);
+}
+
+.stat-top { display: flex; align-items: center; justify-content: space-between; }
+.stat-icon {
+    width: 43px;
+    height: 43px;
+    border-radius: 13px;
+    display: grid;
+    place-items: center;
+    font-size: 21px;
+}
+
+.purple { background: #eeebff; }
+.mint { background: #e0faf3; }
+.yellow { background: #fff4d9; }
+.pink { background: #ffebf0; }
+
+.stat-value { font-size: 28px; font-weight: 800; margin: 17px 0 6px; letter-spacing: -1px; }
+.stat-label { font-size: 11px; color: var(--muted); }
+.stat-foot { font-size: 10px; margin-top: 12px; color: #159d83; }
+
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(280px, 1fr);
+    gap: 20px;
+    margin-bottom: 22px;
+}
+
+.welcome-card {
+    background: linear-gradient(115deg, #6557e7, #8373f3);
+    color: white;
+    border-radius: 18px;
+    padding: 27px;
+    position: relative;
+    overflow: hidden;
+    margin-bottom: 23px;
+}
+
+.welcome-card::after {
+    content: "✦";
+    position: absolute;
+    font-size: 180px;
+    right: 24px;
+    top: -48px;
+    color: #ffffff14;
+}
+
+.welcome-card h2 { font-size: 24px; margin-bottom: 11px; position: relative; z-index: 1; }
+.welcome-card p { font-size: 13px; line-height: 1.7; color: #eeecff; max-width: 530px; position: relative; z-index: 1; }
+.welcome-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 19px; position: relative; z-index: 1; }
+.welcome-card .btn { background: white; color: var(--primary); }
+.welcome-card .btn.secondary { background: #ffffff23; color: white; border: 1px solid #ffffff4c; }
+
+.activity-list { display: flex; flex-direction: column; gap: 17px; }
+
+.activity-item { display: flex; align-items: flex-start; gap: 12px; }
+.activity-icon { width: 37px; height: 37px; display: grid; place-items: center; border-radius: 12px; flex-shrink: 0; }
+.activity-item strong { font-size: 12px; display: block; }
+.activity-item p { color: var(--muted); font-size: 11px; line-height: 1.5; margin-top: 5px; }
+.activity-time { margin-left: auto; font-size: 10px; color: #969ab0; white-space: nowrap; }
+
+.quick-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 13px; }
+
+.quick-action {
+    padding: 18px;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: white;
+    text-align: left;
+    transition: .2s;
+    color: var(--text);
+}
+
+.quick-action:hover { border-color: #c5bfff; transform: translateY(-2px); box-shadow: var(--shadow); }
+.quick-action .quick-icon { font-size: 24px; margin-bottom: 14px; display: block; }
+.quick-action strong { display: block; font-size: 12px; }
+.quick-action p { color: var(--muted); font-size: 10px; margin-top: 7px; line-height: 1.5; }
+
+.ai-banner {
+    padding: 19px;
+    border-radius: 15px;
+    background: linear-gradient(115deg, #f1efff, #eefbfa);
+    border: 1px solid #e6e2ff;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 22px;
+}
+
+.ai-banner-icon {
+    width: 48px;
+    height: 48px;
+    display: grid;
+    place-items: center;
+    background: white;
+    border-radius: 15px;
+    font-size: 25px;
+    flex-shrink: 0;
+}
+
+.ai-banner-copy { flex: 1; }
+.ai-banner h3 { font-size: 13px; margin-bottom: 5px; }
+.ai-banner p { font-size: 11px; color: var(--muted); line-height: 1.6; }
+
+.badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    border-radius: 30px;
+    padding: 6px 9px;
+    font-size: 10px;
+    font-weight: 700;
+    background: #e1f8ee;
+    color: #16875c;
+}
+
+.badge.pending { background: #fff2d9; color: #a86c12; }
+.badge.purple-badge { background: #eeebff; color: #6252db; }
+.badge.red { background: #ffedf0; color: #cb4760; }
+
+.section-gap { margin-top: 24px; }
+
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.field { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.field.full-width { grid-column: 1 / -1; }
+.field label { font-size: 11px; font-weight: 700; }
+.field input, .field select, .field textarea {
+    width: 100%;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 13px;
+    background: #fcfcff;
+    color: var(--text);
+    font-size: 12px;
+}
+.field textarea { resize: vertical; min-height: 100px; }
+.field input:focus, .field textarea:focus, .field select:focus {
+    border-color: var(--primary);
+    outline: none;
+}
+.form-note { font-size: 10px; color: var(--muted); line-height: 1.6; }
+
+.table-wrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; min-width: 540px; }
+th, td { padding: 15px 13px; text-align: left; border-bottom: 1px solid var(--border); font-size: 11px; }
+th { font-size: 10px; color: var(--muted); font-weight: 700; background: #fafaff; }
+td { color: #454961; }
+td strong { color: var(--text); }
+
+.empty-state { padding: 38px 15px; text-align: center; color: var(--muted); font-size: 12px; line-height: 1.8; }
+
+.feature-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 17px; }
+.feature-card { padding: 22px; border: 1px solid var(--border); border-radius: 16px; background: white; }
+.feature-card .feature-icon { font-size: 27px; margin-bottom: 17px; display: block; }
+.feature-card h3 { font-size: 14px; margin-bottom: 8px; }
+.feature-card p { color: var(--muted); font-size: 11px; line-height: 1.7; margin-bottom: 17px; }
+
+.contact-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.contact-card { padding: 23px; background: white; border: 1px solid var(--border); border-radius: 16px; }
+.contact-card .contact-icon { font-size: 25px; margin-bottom: 15px; }
+.contact-card h3 { font-size: 14px; margin-bottom: 8px; }
+.contact-card p { font-size: 11px; line-height: 1.7; color: var(--muted); margin-bottom: 17px; }
+
+.ai-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 280px;
+    gap: 18px;
+    align-items: start;
+}
+
+.chat-card {
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+    overflow: hidden;
+    min-height: 620px;
+}
+
+.chat-header {
+    padding: 19px 22px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.ai-avatar {
+    width: 43px;
+    height: 43px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #8172ff, #5746d9);
+    display: grid;
+    place-items: center;
+    color: white;
+    font-size: 22px;
+    flex-shrink: 0;
+}
+
+.chat-header h3 { font-size: 13px; }
+.chat-header p { font-size: 10px; color: var(--muted); margin-top: 5px; }
+.online-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #19b68a; margin-right: 4px; }
+
+.chat-messages {
+    padding: 23px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    min-height: 330px;
+    max-height: 500px;
+    overflow-y: auto;
+    background: #fcfcff;
+}
+
+.message { display: flex; align-items: flex-start; gap: 9px; max-width: 88%; }
+.message.user { align-self: flex-end; flex-direction: row-reverse; }
+.message-avatar { width: 30px; height: 30px; border-radius: 10px; display: grid; place-items: center; flex-shrink: 0; background: #eeebff; font-size: 15px; }
+.message.user .message-avatar { background: #e0faf3; }
+.message-content { min-width: 0; }
+.message-name { color: var(--muted); font-size: 10px; margin: 1px 0 6px; }
+.message.user .message-name { text-align: right; }
+.message-bubble { padding: 12px 14px; border-radius: 4px 14px 14px 14px; background: white; border: 1px solid var(--border); font-size: 12px; line-height: 1.75; overflow-wrap: anywhere; }
+.message.user .message-bubble { background: var(--primary); color: white; border: 0; border-radius: 14px 4px 14px 14px; }
+.message-bubble ul { padding-left: 18px; margin-top: 7px; }
+.message-bubble li { margin: 4px 0; }
+
+.typing { font-size: 11px; color: var(--muted); padding-left: 40px; display: none; }
+
+.chat-suggestions { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 22px 14px; background: #fcfcff; }
+.suggestion {
+    background: white;
+    border: 1px solid #dedafc;
+    border-radius: 20px;
+    padding: 9px 12px;
+    color: #6555db;
+    font-size: 10px;
+    transition: .2s;
+}
+.suggestion:hover { background: #eeebff; }
+
+.chat-composer { border-top: 1px solid var(--border); padding: 16px 20px 19px; background: white; }
+.composer-inner { display: flex; gap: 10px; align-items: flex-end; }
+.composer-inner textarea { flex: 1; min-width: 0; resize: none; border: 1px solid var(--border); border-radius: 12px; padding: 12px; font-size: 12px; max-height: 120px; min-height: 44px; outline: 0; }
+.composer-inner textarea:focus { border-color: var(--primary); }
+.send-btn { width: 44px; height: 44px; border: 0; border-radius: 12px; background: var(--primary); color: white; font-size: 19px; }
+.composer-note { text-align: center; font-size: 9px; color: #9699ad; margin-top: 10px; }
+
+.ai-side-card { margin-bottom: 16px; }
+.ai-side-card h3 { font-size: 13px; margin-bottom: 15px; }
+.prompt-list { display: flex; flex-direction: column; gap: 9px; }
+.prompt-item { padding: 11px; background: #fafaff; border: 1px solid var(--border); border-radius: 10px; text-align: left; font-size: 11px; color: #51546c; line-height: 1.5; }
+.prompt-item:hover { border-color: #c5bfff; color: var(--primary); }
+.disclaimer { color: var(--muted); font-size: 10px; line-height: 1.7; }
+
+.mood-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin: 15px 0; }
+.mood-option { background: white; border: 1px solid var(--border); border-radius: 12px; padding: 13px 5px; text-align: center; }
+.mood-option span { display: block; font-size: 24px; margin-bottom: 7px; }
+.mood-option small { font-size: 10px; color: var(--muted); }
+.mood-option.selected { background: #eeebff; border-color: var(--primary); }
+.mood-option.selected small { color: var(--primary); font-weight: 700; }
+
+.result-panel { display: none; margin-top: 18px; padding: 18px; border-radius: 13px; background: #f0efff; border: 1px solid #e2ddff; }
+.result-panel.show { display: block; }
+.result-panel h3 { font-size: 13px; margin-bottom: 10px; }
+.result-panel p { font-size: 12px; line-height: 1.8; color: #4d4d6c; white-space: pre-wrap; }
+
+.toast {
+    position: fixed;
+    bottom: 25px;
+    right: 25px;
+    padding: 14px 19px;
+    border-radius: 12px;
+    background: #20233a;
+    color: white;
+    font-size: 12px;
+    box-shadow: var(--shadow);
+    z-index: 100;
+    opacity: 0;
+    transform: translateY(10px);
+    pointer-events: none;
+    transition: .25s;
+    max-width: 320px;
+}
+.toast.show { opacity: 1; transform: translateY(0); }
+
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: #1112298a;
+    z-index: 80;
+    display: none;
+    place-items: center;
+    padding: 20px;
+}
+.modal-overlay.show { display: grid; }
+.modal {
+    background: white;
+    border-radius: 18px;
+    padding: 25px;
+    width: min(500px, 100%);
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: 0 20px 70px #0002;
+}
+.modal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+.modal-header h2 { font-size: 18px; }
+.close-btn { background: #f4f4fb; border: 0; width: 34px; height: 34px; border-radius: 10px; font-size: 18px; }
+
+.footer { text-align: center; padding: 25px 10px 0; color: #a1a3b6; font-size: 10px; }
+
+@media (max-width: 1150px) {
+    .sidebar { width: 220px; }
+    .main { margin-left: 220px; width: calc(100% - 220px); }
+    .content { padding: 25px 22px; }
+    .topbar { padding: 0 22px; }
+    .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .ai-layout { grid-template-columns: minmax(0, 1fr) 245px; }
+}
+
+@media (max-width: 850px) {
+    .sidebar { transform: translateX(-100%); width: 250px; box-shadow: 10px 0 35px #0001; }
+    .sidebar.open { transform: translateX(0); }
+    .main { margin-left: 0; width: 100%; }
+    .mobile-menu { display: inline-grid; place-items: center; }
+    .dashboard-grid { grid-template-columns: 1fr; }
+    .ai-layout { grid-template-columns: 1fr; }
+    .ai-side { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .feature-grid, .contact-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .quick-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (max-width: 560px) {
+    .topbar { height: 65px; padding: 0 13px; }
+    .topbar h3 { font-size: 14px; }
+    .topbar p { font-size: 10px; }
+    .top-actions { gap: 7px; }
+    .search-box { display: none; }
+    .top-actions .icon-btn { width: 36px; height: 36px; }
+    .content { padding: 20px 13px 35px; }
+    .page-heading { align-items: flex-start; flex-direction: column; }
+    .page-heading > .btn { align-self: stretch; }
+    .stats-grid { gap: 10px; }
+    .stat-card { padding: 14px; }
+    .stat-value { font-size: 23px; }
+    .stat-icon { width: 36px; height: 36px; font-size: 18px; }
+    .welcome-card { padding: 21px; }
+    .welcome-card h2 { font-size: 21px; }
+    .quick-grid { grid-template-columns: 1fr 1fr; }
+    .quick-action { padding: 15px; }
+    .feature-grid, .contact-grid { grid-template-columns: 1fr; }
+    .form-grid { grid-template-columns: 1fr; }
+    .field.full-width { grid-column: auto; }
+    .ai-banner { flex-wrap: wrap; }
+    .ai-banner .btn { width: 100%; }
+    .ai-side { grid-template-columns: 1fr; }
+    .chat-card { min-height: 590px; }
+    .chat-messages { padding: 16px 12px; }
+    .chat-header { padding: 15px; }
+    .chat-suggestions { padding: 0 12px 12px; }
+    .chat-composer { padding: 12px; }
+    .message { max-width: 96%; }
+    .mood-grid { gap: 6px; }
+    .mood-option { padding: 11px 2px; }
+    .mood-option span { font-size: 20px; }
+    .mood-option small { font-size: 9px; }
+    .activity-time { display: none; }
+    .card { padding: 17px; }
+}
+</style>
+</head>
+
+<body>
+<div class="app">
+
+<aside class="sidebar" id="sidebar">
+    <div class="brand">
+        <div class="brand-logo">✦</div>
+        <div>
+            <h2>MindBridge AI</h2>
+            <small>Student Support Platform</small>
+        </div>
+    </div>
+
+    <div class="nav-label">WORKSPACE</div>
+    <button class="nav-btn active" data-page="dashboard"><span class="nav-icon">⌂</span> Dashboard</button>
+    <button class="nav-btn" data-page="assistant"><span class="nav-icon">✧</span> AI Assistant</button>
+    <button class="nav-btn" data-page="appointments"><span class="nav-icon">▦</span> Appointments</button>
+    <button class="nav-btn" data-page="wellbeing"><span class="nav-icon">♡</span> Wellbeing Check-in</button>
+    <button class="nav-btn" data-page="resources"><span class="nav-icon">▤</span> Resources</button>
+
+    <div class="nav-label" style="margin-top:18px">SUPPORT</div>
+    <button class="nav-btn" data-page="contact"><span class="nav-icon">♧</span> Contact Staff</button>
+    <button class="nav-btn" data-page="requests"><span class="nav-icon">☷</span> My Requests <span id="requestCount" style="margin-left:auto;font-size:10px">0</span></button>
+
+    <div class="sidebar-bottom">
+        <div class="support-card">
+            <div style="font-size:23px">💜</div>
+            <strong style="font-size:12px">You matter.</strong>
+            <p>Support is available. Take one small step toward feeling better.</p>
+            <button class="btn full small" onclick="showPage('contact')">Get support →</button>
+        </div>
+
+        <div class="sidebar-profile">
+            <div class="avatar" id="profileInitial">S</div>
+            <div>
+                <strong id="profileName">Student User</strong>
+                <small>Student account</small>
+            </div>
+        </div>
+    </div>
+</aside>
+
+<main class="main">
+    <header class="topbar">
+        <div class="topbar-left">
+            <button class="icon-btn mobile-menu" id="menuToggle" aria-label="Toggle menu">☰</button>
+            <div>
+                <h3 id="topTitle">Dashboard</h3>
+                <p id="currentDate"></p>
+            </div>
+        </div>
+
+        <div class="top-actions">
+            <div class="search-box">
+                <span>⌕</span>
+                <input type="search" id="globalSearch" placeholder="Search resources, pages...">
+            </div>
+            <button class="icon-btn" id="notificationBtn" aria-label="Notifications">♧<span class="notification-dot"></span></button>
+            <button class="icon-btn" onclick="showPage('assistant')" aria-label="Open AI assistant">✧</button>
+        </div>
+    </header>
+
+    <div class="content">
+
+        <!-- DASHBOARD -->
+        <section class="page active" id="page-dashboard">
+            <div class="welcome-card">
+                <div class="eyebrow" style="color:#ded9ff">YOUR PERSONAL SUPPORT SPACE</div>
+                <h2 id="welcomeTitle">Welcome back! 👋</h2>
+                <p>Your wellbeing matters. Explore resources, talk with the AI assistant, or connect with your support team whenever you need help.</p>
+                <div class="welcome-actions">
+                    <button class="btn" onclick="showPage('assistant')">✧ Talk to AI Assistant</button>
+                    <button class="btn secondary" onclick="showPage('appointments')">Book an Appointment →</button>
+                </div>
+            </div>
+
+            <div class="ai-banner">
+                <div class="ai-banner-icon">🤖</div>
+                <div class="ai-banner-copy">
+                    <h3>Meet your MindBridge AI Assistant</h3>
+                    <p>Explore study strategies, stress-management ideas, wellbeing resources, and ways to access human support.</p>
+                </div>
+                <button class="btn small" onclick="showPage('assistant')">Start chatting →</button>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-top"><div class="stat-icon purple">▦</div><span class="badge purple-badge">Personal</span></div>
+                    <div class="stat-value" id="statAppointments">0</div>
+                    <div class="stat-label">Appointments requested</div>
+                    <div class="stat-foot">Your support journey</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-top"><div class="stat-icon mint">♡</div><span class="badge">Self-care</span></div>
+                    <div class="stat-value" id="statCheckins">0</div>
+                    <div class="stat-label">Wellbeing check-ins</div>
+                    <div class="stat-foot">Every check-in counts</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-top"><div class="stat-icon yellow">▤</div><span class="badge pending">Explore</span></div>
+                    <div class="stat-value" id="statResources">8</div>
+                    <div class="stat-label">Support resources</div>
+                    <div class="stat-foot">Guidance at your pace</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-top"><div class="stat-icon pink">✧</div><span class="badge purple-badge">AI</span></div>
+                    <div class="stat-value" id="statChats">0</div>
+                    <div class="stat-label">Messages in this session</div>
+                    <div class="stat-foot">Ask questions anytime</div>
+                </div>
+            </div>
+
+            <div class="dashboard-grid">
+                <div class="card">
+                    <div class="card-title">
+                        <div><h3>Quick actions</h3><p>Choose what you need today</p></div>
+                    </div>
+                    <div class="quick-grid">
+                        <button class="quick-action" onclick="showPage('assistant')">
+                            <span class="quick-icon">🤖</span>
+                            <strong>AI Assistant</strong>
+                            <p>Ask questions and explore suggestions</p>
+                        </button>
+                        <button class="quick-action" onclick="showPage('wellbeing')">
+                            <span class="quick-icon">🌱</span>
+                            <strong>Check in</strong>
+                            <p>Reflect on how you're feeling</p>
+                        </button>
+                        <button class="quick-action" onclick="showPage('appointments')">
+                            <span class="quick-icon">📅</span>
+                            <strong>Get an appointment</strong>
+                            <p>Request support from staff</p>
+                        </button>
+                        <button class="quick-action" onclick="showPage('resources')">
+                            <span class="quick-icon">📚</span>
+                            <strong>Learn & grow</strong>
+                            <p>Browse helpful resources</p>
+                        </button>
+                        <button class="quick-action" onclick="showPage('contact')">
+                            <span class="quick-icon">💬</span>
+                            <strong>Talk to staff</strong>
+                            <p>Connect with a real person</p>
+                        </button>
+                        <button class="quick-action" onclick="showPage('requests')">
+                            <span class="quick-icon">📋</span>
+                            <strong>My requests</strong>
+                            <p>Review your submitted requests</p>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-title">
+                        <div><h3>Recent activity</h3><p>Your latest interactions</p></div>
+                    </div>
+                    <div class="activity-list" id="activityList">
+                        <div class="activity-item">
+                            <div class="activity-icon purple">✦</div>
+                            <div><strong>Welcome to MindBridge</strong><p>Explore your student support workspace.</p></div>
+                        </div>
+                        <div class="activity-item">
+                            <div class="activity-icon mint">♡</div>
+                            <div><strong>Make space for yourself</strong><p>A short pause can be a useful first step.</p></div>
+                        </div>
+                        <div class="activity-item">
+                            <div class="activity-icon yellow">📚</div>
+                            <div><strong>Discover resources</strong><p>Find study and wellbeing guidance.</p></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="footer">MindBridge AI · A student support prototype</div>
+        </section>
+
+        <!-- AI ASSISTANT -->
+        <section class="page" id="page-assistant">
+            <div class="page-heading">
+                <div>
+                    <div class="eyebrow">INTELLIGENT STUDENT SUPPORT</div>
+                    <h1>AI Assistant ✧</h1>
+                    <p>A welcoming space to ask questions, explore ideas, and discover helpful next steps.</p>
+                </div>
+                <button class="btn outline" onclick="clearChat()">＋ New conversation</button>
+            </div>
+
+            <div class="ai-layout">
+                <div class="card chat-card">
+                    <div class="chat-header">
+                        <div class="ai-avatar">✦</div>
+                        <div style="flex:1">
+                            <h3>MindBridge Companion</h3>
+                            <p><span class="online-dot"></span> Demo assistant · Ready to help</p>
+                        </div>
+                        <span class="badge purple-badge">AI DEMO</span>
+                    </div>
+
+                    <div class="chat-messages" id="chatMessages" aria-live="polite">
+                        <div class="message">
+                            <div class="message-avatar">✦</div>
+                            <div class="message-content">
+                                <div class="message-name">MindBridge AI</div>
+                                <div class="message-bubble">
+                                    Hi there! 👋 Welcome to MindBridge. I'm your student-support companion in this prototype.
+                                    <br><br>
+                                    I can help you explore:
+                                    <ul>
+                                        <li>Study planning and time management</li>
+                                        <li>Practical stress-management strategies</li>
+                                        <li>Wellbeing and self-care resources</li>
+                                        <li>How to request support from staff</li>
+                                    </ul>
+                                    <br>What's on your mind today?
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="typing" id="typingIndicator">✦ Preparing a demo response...</div>
+
+                    <div class="chat-suggestions" id="chatSuggestions">
+                        <button class="suggestion" data-prompt="Help me create a study plan">📚 Study plan</button>
+                        <button class="suggestion" data-prompt="I feel stressed about exams">🌱 Exam stress</button>
+                        <button class="suggestion" data-prompt="How can I improve my time management?">⏰ Time management</button>
+                        <button class="suggestion" data-prompt="How do I contact support staff?">💬 Contact staff</button>
+                    </div>
+
+                    <form class="chat-composer" id="chatForm">
+                        <div class="composer-inner">
+                            <textarea id="chatInput" rows="1" placeholder="Type your message here..." aria-label="Message the AI assistant"></textarea>
+                            <button class="send-btn" type="submit" aria-label="Send message">➤</button>
+                        </div>
+                        <div class="composer-note">Prototype responses are simulated locally and are not generated by a live AI model.</div>
+                    </form>
+                </div>
+
+                <aside class="ai-side">
+                    <div class="card ai-side-card">
+                        <h3>✨ Try asking</h3>
+                        <div class="prompt-list">
+                            <button class="prompt-item" data-prompt="Make a realistic 7-day study timetable">Create a 7-day study timetable →</button>
+                            <button class="prompt-item" data-prompt="Give me a 5-minute relaxation routine">A quick relaxation routine →</button>
+                            <button class="prompt-item" data-prompt="How can I prepare for an important exam?">Prepare for exams →</button>
+                            <button class="prompt-item" data-prompt="I would like to talk to a staff member">Find human support →</button>
+                        </div>
+                    </div>
+
+                    <div class="card ai-side-card">
+                        <h3>🔒 Your privacy matters</h3>
+                        <p class="disclaimer">This frontend demo keeps chat messages in the current page session. It has no connected AI backend or secure server-side storage. Avoid entering passwords or sensitive personal information.</p>
+                    </div>
+
+                    <div class="card ai-side-card">
+                        <h3>💜 Human support</h3>
+                        <p class="disclaimer" style="margin-bottom:14px">AI suggestions are not a replacement for professional care or your institution's support staff.</p>
+                        <button class="btn full small" onclick="showPage('contact')">Contact staff →</button>
+                    </div>
+                </aside>
+            </div>
+        </section>
+
+        <!-- APPOINTMENTS -->
+        <section class="page" id="page-appointments">
+            <div class="page-heading">
+                <div>
+                    <div class="eyebrow">PERSONAL SUPPORT</div>
+                    <h1>Appointments</h1>
+                    <p>Submit a request to connect with a support staff member.</p>
+                </div>
+            </div>
+
+            <div class="dashboard-grid">
+                <div class="card">
+                    <div class="card-title"><div><h3>Request an appointment</h3><p>Complete the form below</p></div><span>📅</span></div>
+                    <form id="appointmentForm">
+                        <div class="form-grid">
+                            <div class="field">
+                                <label for="appointmentName">Your name</label>
+                                <input id="appointmentName" required placeholder="Enter your name">
+                            </div>
+                            <div class="field">
+                                <label for="appointmentEmail">Email address</label>
+                                <input id="appointmentEmail" type="email" required placeholder="you@example.com">
+                            </div>
+                            <div class="field">
+                                <label for="appointmentType">Support type</label>
+                                <select id="appointmentType" required>
+                                    <option value="">Choose a service</option>
+                                    <option>Academic guidance</option>
+                                    <option>Wellbeing support</option>
+                                    <option>Stress management</option>
+                                    <option>Career guidance</option>
+                                    <option>General consultation</option>
+                                </select>
+                            </div>
+                            <div class="field">
+                                <label for="appointmentDate">Preferred date</label>
+                                <input id="appointmentDate" type="date" required>
+                            </div>
+                            <div class="field full-width">
+                                <label for="appointmentTime">Preferred time</label>
+                                <select id="appointmentTime" required>
+                                    <option value="">Choose a preferred time</option>
+                                    <option>09:00 AM – 11:00 AM</option>
+                                    <option>11:00 AM – 01:00 PM</option>
+                                    <option>02:00 PM – 04:00 PM</option>
+                                    <option>04:00 PM – 06:00 PM</option>
+                                </select>
+                            </div>
+                            <div class="field full-width">
+                                <label for="appointmentNotes">Anything you'd like staff to know? (optional)</label>
+                                <textarea id="appointmentNotes" placeholder="Briefly describe the type of support you are looking for."></textarea>
+                            </div>
+                            <div class="field full-width">
+                                <p class="form-note">Demo only: this request is stored in this browser session and is not sent to staff.</p>
+                                <button class="btn full" type="submit">Submit appointment request →</button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+
+                <div>
+                    <div class="card">
+                        <div class="card-title"><div><h3>What happens next?</h3><p>Appointment request process</p></div></div>
+                        <div class="activity-list">
+                            <div class="activity-item"><div class="activity-icon purple">1</div><div><strong>Submit your request</strong><p>Choose your support type and preferred time.</p></div></div>
+                            <div class="activity-item"><div class="activity-icon mint">2</div><div><strong>Staff review</strong><p>In a real system, staff would review the request.</p></div></div>
+                            <div class="activity-item"><div class="activity-icon yellow">3</div><div><strong>Confirmation</strong><p>Wait for confirmation through an integrated service.</p></div></div>
+                        </div>
+                    </div>
+                    <div class="card section-gap">
+                        <h3 style="font-size:13px;margin-bottom:10px">Need help sooner?</h3>
+                        <p class="disclaimer" style="margin-bottom:15px">You can contact the staff member directly instead of submitting an appointment request.</p>
+                        <button class="btn full small" onclick="showPage('contact')">View staff contact →</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- WELLBEING -->
+        <section class="page" id="page-wellbeing">
+            <div class="page-heading">
+                <div>
+                    <div class="eyebrow">TAKE A MOMENT FOR YOURSELF</div>
+                    <h1>Wellbeing Check-in 🌱</h1>
+                    <p>Reflect on how you feel today. There are no right or wrong answers.</p>
+                </div>
+            </div>
+
+            <div class="dashboard-grid">
+                <div class="card">
+                    <div class="card-title"><div><h3>How are you feeling today?</h3><p>Select the option that best describes this moment</p></div></div>
+                    <div class="mood-grid" id="moodGrid">
+                        <button class="mood-option" data-mood="Great"><span>😄</span><small>Great</small></button>
+                        <button class="mood-option" data-mood="Good"><span>🙂</span><small>Good</small></button>
+                        <button class="mood-option" data-mood="Okay"><span>😐</span><small>Okay</small></button>
+                        <button class="mood-option" data-mood="Stressed"><span>😟</span><small>Stressed</small></button>
+                        <button class="mood-option" data-mood="Low"><span>😔</span><small>Low</small></button>
+                    </div>
+
+                    <form id="wellbeingForm">
+                        <div class="field">
+                            <label for="moodNote">Would you like to reflect on anything? (optional)</label>
+                            <textarea id="moodNote" placeholder="Write a few thoughts, or leave this blank."></textarea>
+                        </div>
+                        <button type="submit" class="btn full" style="margin-top:17px">Save my check-in →</button>
+                    </form>
+
+                    <div class="result-panel" id="moodResult">
+                        <h3>Your check-in</h3>
+                        <p id="moodResultText"></p>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="card">
+                        <div class="card-title"><div><h3>A small reset</h3><p>Try this gentle breathing exercise</p></div></div>
+                        <div style="text-align:center;padding:15px 0">
+                            <div id="breathingCircle" style="width:130px;height:130px;border-radius:50%;margin:0 auto 20px;background:linear-gradient(135deg,#e7e2ff,#c7f5eb);display:grid;place-items:center;font-size:14px;font-weight:700;color:#6252db;transition:transform 4s ease,background 2s">Breathe</div>
+                            <p id="breathingText" style="font-size:12px;color:var(--muted);margin-bottom:17px;line-height:1.7">Find a comfortable position. Breathe at your own pace.</p>
+                            <button class="btn small" id="breathingBtn">Start 1-minute exercise</button>
+                        </div>
+                    </div>
+                    <div class="card section-gap">
+                        <h3 style="font-size:13px;margin-bottom:10px">Remember</h3>
+                        <p class="disclaimer">You don't have to solve everything at once. A short break, talking with someone you trust, or asking for support may help. You can skip any activity that doesn't feel right for you.</p>
+                        <button class="btn secondary full small" style="margin-top:15px" onclick="showPage('assistant')">Explore support ideas →</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- RESOURCES -->
+        <section class="page" id="page-resources">
+            <div class="page-heading">
+                <div>
+                    <div class="eyebrow">YOUR PERSONAL LEARNING LIBRARY</div>
+                    <h1>Support Resources</h1>
+                    <p>Explore practical ideas for studying, wellbeing, confidence, and daily routines.</p>
+                </div>
+            </div>
+
+            <div class="field" style="margin-bottom:20px;max-width:400px">
+                <label for="resourceFilter">Search resources</label>
+                <input id="resourceFilter" type="search" placeholder="Search by topic, e.g. stress, sleep...">
+            </div>
+
+            <div class="feature-grid" id="resourceGrid">
+                <article class="feature-card" data-search="study exam learning focus revision">
+                    <span class="feature-icon">📚</span><h3>Study smarter</h3>
+                    <p>Break large tasks into smaller steps, use active recall, and plan short focused study sessions.</p>
+                    <button class="btn secondary small" data-resource="study">Explore guide →</button>
+                </article>
+                <article class="feature-card" data-search="stress relaxation breathing calm anxiety">
+                    <span class="feature-icon">🌿</span><h3>Manage stress</h3>
+                    <p>Try grounding exercises, gentle breathing, regular breaks, and realistic expectations.</p>
+                    <button class="btn secondary small" data-resource="stress">Explore guide →</button>
+                </article>
+                <article class="feature-card" data-search="time management schedule productivity routine">
+                    <span class="feature-icon">⏰</span><h3>Time management</h3>
+                    <p>Choose priorities, schedule work and rest, and leave space for unexpected tasks.</p>
+                    <button class="btn secondary small" data-resource="time">Explore guide →</button>
+                </article>
+                <article class="feature-card" data-search="sleep rest bedtime health">
+                    <span class="feature-icon">🌙</span><h3>Sleep and rest</h3>
+                    <p>Build a calming evening routine and aim for consistent sleep and wake times.</p>
+                    <button class="btn secondary small" data-resource="sleep">Explore guide →</button>
+                </article>
+                <article class="feature-card" data-search="confidence motivation goals self esteem">
+                    <span class="feature-icon">🌟</span><h3>Confidence and goals</h3>
+                    <p>Set manageable goals, notice progress, and treat mistakes as opportunities to learn.</p>
+                    <button class="btn secondary small" data-resource="confidence">Explore guide →</button>
+                </article>
+                <article class="feature-card" data-search="communication friends relationships social support">
+                    <span class="feature-icon">💬</span><h3>Social support</h3>
+                    <p>Practise asking for help, communicate boundaries, and connect with trusted people.</p>
+                    <button class="btn secondary small" data-resource="social">Explore guide →</button>
+                </article>
+                <article class="feature-card" data-search="exam preparation revision timetable">
+                    <span class="feature-icon">🎯</span><h3>Exam preparation</h3>
+                    <p>Start with a topic checklist, practise questions, and review challenging material.</p>
+                    <button class="btn secondary small" data-resource="exam">Explore guide →</button>
+                </article>
+                <article class="feature-card" data-search="help staff counselor support appointment">
+                    <span class="feature-icon">🤝</span><h3>Finding support</h3>
+                    <p>Learn how to describe your needs and request an appointment with your support team.</p>
+                    <button class="btn secondary small" data-resource="support">Explore guide →</button>
+                </article>
+                <article class="feature-card" data-search="digital balance phone screen social media">
+                    <span class="feature-icon">📵</span><h3>Digital balance</h3>
+                    <p>Set device boundaries and create screen-free time for study, rest, and relationships.</p>
+                    <button class="btn secondary small" data-resource="digital">Explore guide →</button>
+                </article>
+            </div>
+        </section>
+
+        
+<!-- CONTACT STAFF -->
+<section class="page" id="page-contact">
+    <div class="page-heading">
+        <div>
+            <div class="eyebrow">REAL HUMAN CONNECTION</div>
+            <h1>Contact Support Staff</h1>
+            <p>Choose a staff member and your preferred contact method.</p>
+        </div>
+    </div>
+
+    <div class="contact-grid">
+        <!-- Staff 1 -->
+        <div class="contact-card">
+            <div class="contact-icon">📞</div>
+            <h3>Staff 1</h3>
+            <p>Phone: 9150566492</p>
+            <a class="btn full" href="tel:+919150566492">📞 Call Staff 1</a>
+            <a class="btn secondary full"
+               href="https://wa.me/919150566492"
+               target="_blank"
+               rel="noopener noreferrer"
+               style="margin-top:10px">
+                💬 WhatsApp Staff 1
+            </a>
+        </div>
+
+        <!-- Staff 2 -->
+        <div class="contact-card">
+            <div class="contact-icon">📞</div>
+            <h3>Staff 2</h3>
+            <p>Phone: 8667087068</p>
+            <a class="btn full" href="tel:+918667087068">📞 Call Staff 2</a>
+            <a class="btn secondary full"
+               href="https://wa.me/918667087068"
+               target="_blank"
+               rel="noopener noreferrer"
+               style="margin-top:10px">
+                💬 WhatsApp Staff 2
+            </a>
+        </div>
+
+        <!-- Appointment -->
+        <div class="contact-card">
+            <div class="contact-icon">📅</div>
+            <h3>Request a meeting</h3>
+            <p>Submit your preferred date and time using the appointment form.</p>
+            <button class="btn full" onclick="showPage('appointments')">
+                Request appointment →
+            </button>
+        </div>
+    </div>
+
+    <div class="card section-gap" style="max-width:760px">
+        <div class="card-title">
+            <div>
+                <h3>Request a callback</h3>
+                <p>Prepare a WhatsApp message for your selected staff member.</p>
+            </div>
+            <span>✉️</span>
+        </div>
+
+        <form id="callbackForm">
+            <div class="form-grid">
+                <div class="field">
+                    <label for="callbackName">Your name</label>
+                    <input id="callbackName" required
+                           placeholder="Enter your name">
+                </div>
+
+                <div class="field">
+                    <label for="callbackStaff">Choose staff member</label>
+                    <select id="callbackStaff" required>
+                        <option value="">Select staff</option>
+                        <option value="9150566492">Staff 1 - 9150566492</option>
+                        <option value="8667087068">Staff 2 - 8667087068</option>
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label for="callbackReason">Reason for contact</label>
+                    <select id="callbackReason" required>
+                        <option value="">Select a reason</option>
+                        <option>Academic guidance</option>
+                        <option>Wellbeing support</option>
+                        <option>Appointment enquiry</option>
+                        <option>General enquiry</option>
+                    </select>
+                </div>
+
+                <div class="field full-width">
+                    <label for="callbackMessage">Message (optional)</label>
+                    <textarea id="callbackMessage"
+                              placeholder="When would you prefer to be contacted?"></textarea>
+                </div>
+
+                <div class="field full-width">
+                    <button type="submit" class="btn full">
+                        Prepare WhatsApp message ↗
+                    </button>
+                    <p class="form-note">
+                        WhatsApp will open with a pre-filled message.
+                        Review and send it yourself. Contact numbers have
+                        not been independently verified.
+                    </p>
+                </div>
+            </div>
+        </form>
+    </div>
+</section>
+
+        
+
+        <!-- REQUESTS -->
+        <section class="page" id="page-requests">
+            <div class="page-heading">
+                <div>
+                    <div class="eyebrow">YOUR ACTIVITY</div>
+                    <h1>My Requests</h1>
+                    <p>Review appointment requests and wellbeing check-ins submitted in this demo.</p>
+                </div>
+                <button class="btn outline" onclick="clearRequests()">Clear demo data</button>
+            </div>
+
+            <div class="card">
+                <div class="card-title"><div><h3>Request history</h3><p>Information is stored in this page session only</p></div></div>
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr><th>TYPE</th><th>DETAILS</th><th>DATE</th><th>STATUS</th></tr></thead>
+                        <tbody id="requestTable">
+                            <tr><td colspan="4"><div class="empty-state">No requests yet.<br>Submit an appointment request or a wellbeing check-in to see it here.</div></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="card section-gap">
+                <div class="card-title"><div><h3>Privacy and prototype limitations</h3><p>Before using this as a real service</p></div></div>
+                <p class="disclaimer">This demo stores information in memory while the page is open. Refreshing the page clears the demo data. It is not connected to a database, staff portal, authentication service, or live AI model. A production application needs secure storage, access controls, consent handling, and backend integrations.</p>
+            </div>
+        </section>
+
+    </div>
+</main>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<div class="modal-overlay" id="resourceModal">
+    <div class="modal">
+        <div class="modal-header">
+            <h2 id="modalTitle">Resource guide</h2>
+            <button class="close-btn" id="modalClose" aria-label="Close dialog">×</button>
+        </div>
+        <div id="modalBody"></div>
+        <div style="margin-top:22px;display:flex;gap:10px;flex-wrap:wrap">
+            <button class="btn" id="modalAskAI">Discuss with AI assistant</button>
+            <button class="btn outline" id="modalDismiss">Close</button>
+        </div>
+    </div>
+</div>
+
+<script>
+"use strict";
+
+/* ----------------------------
+   STATE
+---------------------------- */
+
+const state = {
+    selectedMood: "",
+    appointments: [],
+    checkins: [],
+    requests: [],
+    messages: 0,
+    activities: [],
+    chatBusy: false,
+    breathing: false,
+    breathingTimer: null,
+    breathingTimeout: null
+};
+
+const pageTitles = {
+    dashboard: "Dashboard",
+    assistant: "AI Assistant",
+    appointments: "Appointments",
+    wellbeing: "Wellbeing Check-in",
+    resources: "Support Resources",
+    contact: "Contact Staff",
+    requests: "My Requests"
+};
+
+const $ = id => document.getElementById(id);
+
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+    })[char]);
+}
+
+function formatDate(date) {
+    return new Date(date).toLocaleDateString(undefined, {
+        day: "numeric",
+        month: "short",
+        year: "numeric"
+    });
+}
+
+function todayISO() {
+    const d = new Date();
+    d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+    return d.toISOString().slice(0, 10);
+}
+
+$("currentDate").textContent = new Date().toLocaleDateString(undefined, {
+    weekday: "long",
+    month: "long",
+    day: "numeric",
+    year: "numeric"
+});
+
+$("appointmentDate").min = todayISO();
+
+/* ----------------------------
+   NAVIGATION
+---------------------------- */
+
+function showPage(page) {
+    if (!pageTitles[page]) return;
+
+    document.querySelectorAll(".page").forEach(section => {
+        section.classList.toggle("active", section.id === "page-" + page);
+    });
+
+    document.querySelectorAll(".nav-btn").forEach(button => {
+        button.classList.toggle("active", button.dataset.page === page);
+    });
+
+    $("topTitle").textContent = pageTitles[page];
+    $("sidebar").classList.remove("open");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+
+    if (page === "assistant") {
+        setTimeout(() => $("chatInput").focus(), 120);
+    }
+}
+
+document.querySelectorAll(".nav-btn").forEach(button => {
+    button.addEventListener("click", () => showPage(button.dataset.page));
+});
+
+$("menuToggle").addEventListener("click", () => {
+    $("sidebar").classList.toggle("open");
+});
+
+document.addEventListener("click", event => {
+    if (
+        window.innerWidth <= 850 &&
+        !$("sidebar").contains(event.target) &&
+        !$("menuToggle").contains(event.target)
+    ) {
+        $("sidebar").classList.remove("open");
+    }
+});
+
+$("notificationBtn").addEventListener("click", () => {
+    showToast("You're all caught up! Your demo notifications are empty.");
+});
+
+/* ----------------------------
+   TOAST + ACTIVITY
+---------------------------- */
+
+let toastTimeout;
+
+function showToast(message) {
+    const toast = $("toast");
+    toast.textContent = message;
+    toast.classList.add("show");
+    clearTimeout(toastTimeout);
+    toastTimeout = setTimeout(() => toast.classList.remove("show"), 3200);
+}
+
+function addActivity(icon, title, description, color = "purple") {
+    state.activities.unshift({
+        icon,
+        title,
+        description,
+        color,
+        time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+    });
+
+    state.activities = state.activities.slice(0, 6);
+    renderActivities();
+}
+
+function renderActivities() {
+    const defaults = [
+        { icon: "✦", title: "Welcome to MindBridge", description: "Explore your student support workspace.", color: "purple" },
+        { icon: "♡", title: "Make space for yourself", description: "A short pause can be a useful first step.", color: "mint" },
+        { icon: "📚", title: "Discover resources", description: "Find study and wellbeing guidance.", color: "yellow" }
+    ];
+
+    const items = [...state.activities, ...defaults].slice(0, 5);
+
+    $("activityList").innerHTML = items.map(item => `
+        <div class="activity-item">
+            <div class="activity-icon ${escapeHTML(item.color)}">${escapeHTML(item.icon)}</div>
+            <div style="min-width:0">
+                <strong>${escapeHTML(item.title)}</strong>
+                <p>${escapeHTML(item.description)}</p>
+            </div>
+            ${item.time ? `<span class="activity-time">${escapeHTML(item.time)}</span>` : ""}
+        </div>
+    `).join("");
+}
+
+function updateStats() {
+    $("statAppointments").textContent = state.appointments.length;
+    $("statCheckins").textContent = state.checkins.length;
+    $("statChats").textContent = state.messages;
+    $("requestCount").textContent = state.requests.length;
+}
+
+/* ----------------------------
+   REQUEST HISTORY
+---------------------------- */
+
+function addRequest(type, details, status = "Submitted") {
+    state.requests.unshift({
+        id: Date.now() + Math.random(),
+        type,
+        details,
+        date: formatDate(new Date()),
+        status
+    });
+
+    renderRequests();
+    updateStats();
+}
+
+function renderRequests() {
+    const table = $("requestTable");
+
+    if (!state.requests.length) {
+        table.innerHTML = `<tr><td colspan="4"><div class="empty-state">No requests yet.<br>Submit an appointment request or a wellbeing check-in to see it here.</div></td></tr>`;
+        return;
+    }
+
+    table.innerHTML = state.requests.map(request => `
+        <tr>
+            <td><strong>${escapeHTML(request.type)}</strong></td>
+            <td>${escapeHTML(request.details)}</td>
+            <td>${escapeHTML(request.date)}</td>
+            <td><span class="badge pending">${escapeHTML(request.status)}</span></td>
+        </tr>
+    `).join("");
+}
+
+function clearRequests() {
+    if (!state.requests.length) {
+        showToast("There is no demo data to clear.");
+        return;
+    }
+
+    if (!confirm("Clear all requests and check-ins from this demo session?")) return;
+
+    state.requests = [];
+    state.appointments = [];
+    state.checkins = [];
+    state.activities = [];
+    renderRequests();
+    renderActivities();
+    updateStats();
+    showToast("Demo requests cleared.");
+}
+
+/* ----------------------------
+   APPOINTMENT FORM
+---------------------------- */
+
+$("appointmentForm").addEventListener("submit", event => {
+    event.preventDefault();
+
+    const name = $("appointmentName").value.trim();
+    const email = $("appointmentEmail").value.trim();
+    const type = $("appointmentType").value;
+    const date = $("appointmentDate").value;
+    const time = $("appointmentTime").value;
+    const notes = $("appointmentNotes").value.trim();
+
+    if (!name || !email || !type || !date || !time) {
+        showToast("Please complete all required fields.");
+        return;
+    }
+
+    if (date < todayISO()) {
+        showToast("Please select today or a future date.");
+        return;
+    }
+
+    const appointment = {
+        name, email, type, date, time, notes,
+        submittedAt: new Date().toISOString()
+    };
+
+    state.appointments.push(appointment);
+
+    addRequest(
+        "Appointment",
+        `${type} · ${formatDate(date)} · ${time}`,
+        "Demo submission"
+    );
+
+    addActivity("📅", "Appointment request submitted", `${type} · ${formatDate(date)}`, "purple");
+
+    $("appointmentForm").reset();
+    $("appointmentDate").min = todayISO();
+
+    updateStats();
+    showToast("Appointment request added to this demo session.");
+    showPage("requests");
+});
+
+/* ----------------------------
+   WELLBEING CHECK-IN
+---------------------------- */
+
+document.querySelectorAll(".mood-option").forEach(button => {
+    button.addEventListener("click", () => {
+        state.selectedMood = button.dataset.mood;
+
+        document.querySelectorAll(".mood-option").forEach(option => {
+            option.classList.toggle("selected", option === button);
+        });
+    });
+});
+
+const moodSuggestions = {
+    Great: "It's lovely that you're feeling great. Consider noticing what has helped you today and making room for more of it.",
+    Good: "That's good to hear. A small moment of gratitude or a short break may help you maintain a balanced day.",
+    Okay: "It's okay to have an ordinary day. Try choosing one manageable task and one small thing that feels restorative.",
+    Stressed: "It can help to pause, slow your breathing, and break the next task into smaller steps. You can also talk to someone you trust.",
+    Low: "Be gentle with yourself. Consider a small comforting activity or reaching out to someone you trust. You don't have to handle everything alone."
+};
+
+$("wellbeingForm").addEventListener("submit", event => {
+    event.preventDefault();
+
+    if (!state.selectedMood) {
+        showToast("Please select how you're feeling first.");
+        return;
+    }
+
+    const note = $("moodNote").value.trim();
+
+    const checkin = {
+        mood: state.selectedMood,
+        note,
+        date: new Date().toISOString()
+    };
+
+    state.checkins.push(checkin);
+
+    addRequest(
+        "Wellbeing check-in",
+        `Mood: ${state.selectedMood}`,
+        "Saved in demo"
+    );
+
+    addActivity("♡", "Wellbeing check-in completed", `You selected: ${state.selectedMood}`, "mint");
+
+    $("moodResultText").textContent =
+        `${moodSuggestions[state.selectedMood]}\n\nYour selected mood: ${state.selectedMood}.`;
+
+    $("moodResult").classList.add("show");
+    updateStats();
+    showToast("Your check-in was recorded in this session.");
+});
+
+/* ----------------------------
+   BREATHING EXERCISE
+---------------------------- */
+
+const breathingStages = [
+    { text: "Breathe in gently...", duration: 4000, scale: 1.23 },
+    { text: "Breathe out slowly...", duration: 6000, scale: 0.92 }
+];
+
+let breathingStageIndex = 0;
+let breathingStart = 0;
+
+function stopBreathing() {
+    state.breathing = false;
+    clearTimeout(state.breathingTimer);
+    clearTimeout(state.breathingTimeout);
+
+    $("breathingCircle").style.transform = "scale(1)";
+    $("breathingCircle").textContent = "Breathe";
+    $("breathingText").textContent = "Find a comfortable position. Breathe at your own pace.";
+    $("breathingBtn").textContent = "Start 1-minute exercise";
+}
+
+function runBreathingStage() {
+    if (!state.breathing) return;
+
+    const stage = breathingStages[breathingStageIndex];
+
+    $("breathingText").textContent = stage.text;
+    $("breathingCircle").style.transform = `scale(${stage.scale})`;
+    $("breathingCircle").textContent = breathingStageIndex === 0 ? "Inhale" : "Exhale";
+
+    breathingStageIndex = (breathingStageIndex + 1) % breathingStages.length;
+
+    state.breathingTimer = setTimeout(runBreathingStage, stage.duration);
+}
+
+$("breathingBtn").addEventListener("click", () => {
+    if (state.breathing) {
+        stopBreathing();
+        return;
+    }
+
+    state.breathing = true;
+    breathingStageIndex = 0;
+    breathingStart = Date.now();
+
+    $("breathingBtn").textContent = "Stop exercise";
+    $("breathingText").textContent = "Breathe gently. Stop whenever you need to.";
+    runBreathingStage();
+
+    state.breathingTimeout = setTimeout(() => {
+        if (!state.breathing) return;
+        stopBreathing();
+        $("breathingText").textContent = "One minute completed. Take a moment to notice how you feel.";
+        showToast("Breathing exercise completed.");
+    }, 60000);
+});
+
+/* ----------------------------
+   AI CHAT DEMO
+   Replace getDemoResponse() with
+   a secure backend API integration
+   for real AI responses.
+---------------------------- */
+
+function addChatMessage(role, text) {
+    const messages = $("chatMessages");
+    const isUser = role === "user";
+
+    const wrapper = document.createElement("div");
+    wrapper.className = "message" + (isUser ? " user" : "");
+
+    const avatar = document.createElement("div");
+    avatar.className = "message-avatar";
+    avatar.textContent = isUser ? "S" : "✦";
+
+    const content = document.createElement("div");
+    content.className = "message-content";
+
+    const name = document.createElement("div");
+    name.className = "message-name";
+    name.textContent = isUser ? "You" : "MindBridge AI";
+
+    const bubble = document.createElement("div");
+    bubble.className = "message-bubble";
+    bubble.textContent = text;
+
+    content.append(name, bubble);
+    wrapper.append(avatar, content);
+    messages.appendChild(wrapper);
+
+    messages.scrollTop = messages.scrollHeight;
+}
+
+function getDemoResponse(message) {
+    const text = message.toLowerCase();
+
+    if (/\b(hello|hi|hey|good morning|good afternoon|good evening)\b/.test(text)) {
+        return "Hello! 👋 I'm glad you reached out. What would you like help with today: studying, time management, wellbeing, or finding support?";
+    }
+
+    if (/(suicid|kill myself|end my life|self harm|hurt myself|don't want to live|want to die)/.test(text)) {
+        return "I'm sorry you're dealing with something so difficult. Your safety matters, and you deserve support from a real person. If you may act on these feelings or are in immediate danger, contact local emergency services or go to the nearest emergency department now. If possible, reach out to someone you trust and ask them to stay with you. In India, you can also call Tele-MANAS at 14416 for mental health support. This demo assistant cannot provide emergency monitoring. Would you like to open the contact staff page?";
+    }
+
+    if (/(study plan|study timetable|timetable|schedule|study routine|revision plan)/.test(text)) {
+        return "Here's a simple study plan you can adapt:\n\n1. List your subjects and upcoming deadlines.\n2. Choose the three most important tasks for today.\n3. Study for 25 minutes, then take a 5-minute break.\n4. Use practice questions and active recall instead of only rereading.\n5. Review difficult topics again the next day.\n6. Keep time for meals, sleep, and rest.\n\nTo personalise this plan, tell me your subjects, exam dates, and how many hours you have available each day.";
+    }
+
+    if (/(exam|test|marks|grades|revision|memorize|memorise)/.test(text)) {
+        return "Exam preparation can feel more manageable with a clear plan:\n\n• Make a checklist of the topics you need to cover.\n• Start with one difficult but manageable topic.\n• Practise past questions and explain concepts in your own words.\n• Use short revision sessions with breaks.\n• Get enough rest before the exam.\n\nWhat subject are you preparing for, and when is your exam?";
+    }
+
+    if (/(stress|stressed|anxious|anxiety|overwhelmed|panic|worried|nervous)/.test(text)) {
+        return "It sounds like you may have a lot on your mind. Here are a few gentle options:\n\n1. Pause and take a few comfortable, unforced breaths.\n2. Write down what's worrying you and identify one thing you can do next.\n3. Break a large task into a step that takes 5–10 minutes.\n4. Take a short break, drink some water, or speak with someone you trust.\n\nYou don't need to do everything at once. Would you like help with exam stress, workload, or something else?";
+    }
+
+    if (/(time management|procrastinat|focus|distract|productivity|can't concentrate|cannot concentrate)/.test(text)) {
+        return "Try this practical time-management method:\n\n• Pick one task that matters most.\n• Make the first step small and specific.\n• Put away unnecessary notifications for a short period.\n• Work for 25 minutes, then take a 5-minute break.\n• At the end, note what you completed and choose the next step.\n\nWhat usually makes it difficult for you to focus: your phone, a busy schedule, tiredness, or not knowing where to start?";
+    }
+
+    if (/(sleep|tired|exhausted|rest|insomnia)/.test(text)) {
+        return "Rest is important for learning and wellbeing. Some general habits to consider are keeping a consistent sleep schedule, creating a calm bedtime routine, reducing stimulating activities before bed, and avoiding late caffeine if it affects you. If sleep difficulties persist or significantly affect daily life, consider speaking with a healthcare professional.\n\nWould you like help making a realistic evening routine?";
+    }
+
+    
+    if (/(contact|staff|counsel|appointment|human support|talk to someone|real person)/.test(text)) {
+        return "You can contact either staff member using the Contact Staff page.\n\n" +
+            "• Staff 1: 9150566492\n" +
+            "• Staff 2: 8667087068\n" +
+            "• Call or WhatsApp either staff member directly.\n" +
+            "• You can also submit an appointment request.\n\n" +
+            "Please note that these numbers have not been independently verified. " +
+            "This demo does not send appointment requests automatically.";
+    }
+
+
+    if (/(lonely|alone|friend|relationship|family|sad|low mood|feeling low)/.test(text)) {
+        return "Thank you for sharing that. Feeling this way can be difficult, and you don't need to explain everything perfectly to deserve support. If it feels comfortable, consider talking with someone you trust, spending time around supportive people, or choosing one small activity that feels manageable.\n\nWould you prefer to talk about what's happening, explore practical next steps, or find a staff member to speak with?";
+    }
+
+    if (/(career|job|future|interview|resume|cv)/.test(text)) {
+        return "We can break career planning into manageable steps:\n\n1. Identify your interests and strengths.\n2. Choose one role or career area to explore.\n3. List the skills and experience it requires.\n4. Select one skill to practise this week.\n5. Ask a mentor or career adviser for feedback.\n\nAre you looking for help with career choices, a CV, or interview preparation?";
+    }
+
+    if (/(thank|thanks|helpful)/.test(text)) {
+        return "You're welcome! 💜 Remember, you can take things one step at a time. If you need more specific guidance, tell me a little about your goal and we'll explore some options together.";
+    }
+
+    return "Thank you for sharing that with me. This prototype uses a small set of predefined responses, so I may not fully understand your question yet.\n\nWe can start with one of these options:\n\n• Tell me your goal and I'll suggest a simple plan.\n• Explore the Support Resources page.\n• Visit Wellbeing Check-in to reflect on how you're feeling.\n• Contact a staff member for more personalised support.\n\nWhat would be most useful to you right now?";
+}
+
+function sendChatMessage(message) {
+    const cleanMessage = message.trim();
+
+    if (!cleanMessage || state.chatBusy) return;
+
+    if (cleanMessage.length > 1500) {
+        showToast("Please keep your message under 1,500 characters.");
+        return;
+    }
+
+    addChatMessage("user", cleanMessage);
+    state.messages++;
+    updateStats();
+
+    $("chatInput").value = "";
+    $("typingIndicator").style.display = "block";
+    $("chatSuggestions").style.display = "none";
+    state.chatBusy = true;
+
+    const response = getDemoResponse(cleanMessage);
+
+    setTimeout(() => {
+        addChatMessage("assistant", response);
+        $("typingIndicator").style.display = "none";
+        state.chatBusy = false;
+        state.messages++;
+        updateStats();
+
+        addActivity("✦", "AI assistant conversation", "You explored a question with MindBridge.", "purple");
+    }, 450);
+}
+
+$("chatForm").addEventListener("submit", event => {
+    event.preventDefault();
+    sendChatMessage($("chatInput").value);
+});
+
+$("chatInput").addEventListener("keydown", event => {
+    if (event.key === "Enter" && !event.shiftKey) {
+        event.preventDefault();
+        $("chatForm").requestSubmit();
+    }
+});
+
+document.querySelectorAll("[data-prompt]").forEach(button => {
+    button.addEventListener("click", () => {
+        const prompt = button.dataset.prompt;
+
+        if (button.classList.contains("suggestion")) {
+            sendChatMessage(prompt);
+        } else {
+            showPage("assistant");
+            setTimeout(() => sendChatMessage(prompt), 150);
+        }
+    });
+});
+
+function clearChat() {
+    if (state.chatBusy) {
+        showToast("Please wait for the current response to finish.");
+        return;
+    }
+
+    $("chatMessages").innerHTML = "";
+    $("chatSuggestions").style.display = "flex";
+
+    addChatMessage(
+        "assistant",
+        "Welcome back! 👋 This is a new demo conversation. What would you like help with today?"
+    );
+
+    showToast("New conversation started.");
+}
+
+/* ----------------------------
+   RESOURCE FILTER
+---------------------------- */
+
+$("resourceFilter").addEventListener("input", event => {
+    const query = event.target.value.toLowerCase().trim();
+
+    document.querySelectorAll("#resourceGrid .feature-card").forEach(card => {
+        const searchable = (
+            card.dataset.search + " " + card.innerText
+        ).toLowerCase();
+
+        card.style.display = searchable.includes(query) ? "" : "none";
+    });
+});
+
+const resourceGuides = {
+    study: {
+        title: "Study smarter 📚",
+        body: "A practical study session:\n\n1. Choose one clear learning objective.\n2. Review your notes briefly.\n3. Close your notes and recall what you learned.\n4. Complete a practice question.\n5. Check mistakes and write down what needs another review.\n6. Take a short break before the next session.\n\nTry studying in manageable blocks rather than waiting for the perfect moment."
+    },
+    stress: {
+        title: "Manage stress 🌿",
+        body: "When stress builds up, consider:\n\n• Pausing and breathing comfortably.\n• Naming what you can and cannot control.\n• Choosing one small next step.\n• Taking a brief movement or screen break.\n• Talking with someone you trust.\n\nIf stress is persistent or affecting your daily life, consider reaching out to a qualified professional or your support team."
+    },
+    time: {
+        title: "Time management ⏰",
+        body: "Try a simple daily planning routine:\n\n1. Write down your tasks.\n2. Mark the two or three highest priorities.\n3. Estimate how long each task will take.\n4. Schedule realistic work periods and breaks.\n5. Leave some spare time for unexpected tasks.\n6. Review your plan at the end of the day.\n\nA useful plan is one you can adjust, not one that must be perfect."
+    },
+    sleep: {
+        title: "Sleep and rest 🌙",
+        body: "General habits that may support better rest:\n\n• Keep sleep and wake times reasonably consistent.\n• Create a quiet, comfortable bedtime routine.\n• Reduce stimulating activities near bedtime.\n• Avoid late caffeine if it affects your sleep.\n• Give yourself time to wind down.\n\nIf ongoing sleep problems affect your life, seek advice from a healthcare professional."
+    },
+    confidence: {
+        title: "Confidence and goals 🌟",
+        body: "Build confidence through small, achievable actions:\n\n1. Set one realistic goal.\n2. Break it into steps.\n3. Practise the first step.\n4. Record your progress.\n5. Learn from mistakes without treating them as personal failures.\n6. Ask for feedback from someone you trust.\n\nProgress does not have to be perfect to be meaningful."
+    },
+    social: {
+        title: "Social support 💬",
+        body: "Connecting with others can begin with a small step:\n\n• Message someone you trust.\n• Ask a friend to study together.\n• Tell someone what kind of help you need.\n• Practise saying no when you need a boundary.\n• Consider speaking with a mentor or support staff member.\n\nYou can ask for support without having every answer or every detail ready."
+    },
+    exam: {
+        title: "Exam preparation 🎯",
+        body: "A simple exam preparation method:\n\n1. List the topics covered in the exam.\n2. Identify topics you understand least.\n3. Start with one manageable topic.\n4. Practise questions without looking at the answer first.\n5. Review mistakes and revisit difficult topics.\n6. Prepare materials ahead of time and protect your rest.\n\nAdjust the plan to your syllabus and available time."
+    },
+    support: {
+        title: "Finding support 🤝",
+        body: "You can prepare for a conversation with a support staff member by thinking about:\n\n• What you would like help with.\n• How the issue affects your studies or daily life.\n• What support or changes might be useful.\n• Whether you prefer a call, message, or appointment.\n\nYou do not need to share more than you feel comfortable sharing. Use the Contact Staff page to find the available contact options."
+    },
+    digital: {
+        title: "Digital balance 📵",
+        body: "Try a few manageable digital boundaries:\n\n• Silence non-essential notifications while studying.\n• Keep your phone out of reach during short focus sessions.\n• Take regular screen breaks.\n• Set a time to stop scrolling before bed.\n• Keep time for offline activities and people.\n\nChoose one change to try first rather than changing everything at once."
+    }
+};
+
+let currentResource = "";
+
+document.querySelectorAll("[data-resource]").forEach(button => {
+    button.addEventListener("click", () => {
+        const key = button.dataset.resource;
+        const guide = resourceGuides[key];
+
+        if (!guide) return;
+
+        currentResource = key;
+        $("modalTitle").textContent = guide.title;
+        $("modalBody").innerHTML = `<p style="font-size:13px;line-height:1.9;color:#555972;white-space:pre-line">${escapeHTML(guide.body)}</p>`;
+        $("resourceModal").classList.add("show");
+    });
+});
+
+function closeResourceModal() {
+    $("resourceModal").classList.remove("show");
+}
+
+$("modalClose").addEventListener("click", closeResourceModal);
+$("modalDismiss").addEventListener("click", closeResourceModal);
+
+$("resourceModal").addEventListener("click", event => {
+    if (event.target === $("resourceModal")) closeResourceModal();
+});
+
+$("modalAskAI").addEventListener("click", () => {
+    const guide = resourceGuides[currentResource];
+    closeResourceModal();
+    showPage("assistant");
+
+    setTimeout(() => {
+        if (guide) {
+            sendChatMessage("Help me apply this resource to my situation: " + guide.title.replace(/[^\w\s]/g, ""));
+        }
+    }, 150);
+});
+
+
+/* ----------------------------
+   CONTACT STAFF
+---------------------------- */
+
+$("callbackForm").addEventListener("submit", event => {
+    event.preventDefault();
+
+    const name = $("callbackName").value.trim();
+    const staffNumber = $("callbackStaff").value;
+    const reason = $("callbackReason").value;
+    const message = $("callbackMessage").value.trim();
+
+    if (!name || !staffNumber || !reason) {
+        showToast("Please complete all required fields.");
+        return;
+    }
+
+    const text = [
+        "Hello, I would like to request support.",
+        "Name: " + name,
+        "Reason: " + reason,
+        message ? "Message: " + message : "",
+        "Please let me know when it is convenient to connect."
+    ].filter(Boolean).join("\n");
+
+    const url =
+        "https://wa.me/91" +
+        staffNumber +
+        "?text=" +
+        encodeURIComponent(text);
+
+    window.open(url, "_blank", "noopener,noreferrer");
+
+    showToast(
+        "WhatsApp opened if available. Review and send the message yourself."
+    );
+});
+
+
+/* ----------------------------
+   GLOBAL SEARCH
+---------------------------- */
+
+$("globalSearch").addEventListener("keydown", event => {
+    if (event.key !== "Enter") return;
+
+    const query = event.target.value.trim().toLowerCase();
+
+    if (!query) return;
+
+    const pages = {
+        dashboard: ["dashboard", "home", "overview"],
+        assistant: ["ai", "assistant", "chat", "chatbot", "help"],
+        appointments: ["appointment", "booking", "meeting"],
+        wellbeing: ["wellbeing", "mood", "feeling", "breathing"],
+        resources: ["resource", "study", "stress", "sleep", "exam", "guide"],
+        contact: ["contact", "staff", "phone", "whatsapp"],
+        requests: ["request", "history", "submitted"]
+    };
+
+    const match = Object.entries(pages).find(([, keywords]) =>
+        keywords.some(keyword => keyword.includes(query) || query.includes(keyword))
+    );
+
+    if (match) {
+        showPage(match[0]);
+        event.target.value = "";
+        return;
+    }
+
+    showPage("resources");
+    $("resourceFilter").value = query;
+    $("resourceFilter").dispatchEvent(new Event("input"));
+});
+
+/* ----------------------------
+   PROFILE DEMO
+---------------------------- */
+
+const studentName = "Student User";
+$("profileName").textContent = studentName;
+$("profileInitial").textContent = studentName.charAt(0).toUpperCase();
+$("welcomeTitle").textContent = "Welcome back! 👋";
+
+/* ----------------------------
+   INITIALISE
+---------------------------- */
+
+renderRequests();
+renderActivities();
+updateStats();
+</script>
+</body>
+</html>
